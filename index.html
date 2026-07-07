@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вішальник</title>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <main class="app">
+    <section class="game-panel" aria-labelledby="game-title">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">Українська веб-гра</p>
+          <h1 id="game-title">Вішальник</h1>
+        </div>
+        <button class="ghost-button" id="new-game-button" type="button">Нова гра</button>
+      </div>
+
+      <div class="game-grid">
+        <section class="play-area" aria-label="Ігрове поле">
+          <div class="word-display" id="word-display" aria-live="polite"></div>
+
+          <div class="hangman-card" aria-label="Індикатор помилок">
+            <div class="gallows" id="gallows" aria-hidden="true">
+              <span class="beam top"></span>
+              <span class="beam pole"></span>
+              <span class="beam base"></span>
+              <span class="beam rope"></span>
+              <span class="body head"></span>
+              <span class="body face"></span>
+              <span class="body torso"></span>
+              <span class="body arm left"></span>
+              <span class="body arm right"></span>
+              <span class="body leg left"></span>
+              <span class="body leg right"></span>
+            </div>
+            <div>
+              <p class="label">Помилки</p>
+              <p class="mistakes"><span id="mistake-count">0</span> / 7</p>
+            </div>
+          </div>
+
+          <div class="status-card" id="status-card" aria-live="polite">
+            <p id="status-text">Оберіть літеру, щоб почати.</p>
+            <p class="used-letters">Використані: <span id="used-letters">немає</span></p>
+          </div>
+
+          <div class="keyboard" id="keyboard" aria-label="Українська клавіатура"></div>
+        </section>
+
+        <aside class="words-panel" aria-label="База слів">
+          <div class="section-heading">
+            <div>
+              <h2>База слів</h2>
+              <p><span id="word-count">0</span> слів доступно</p>
+            </div>
+            <button class="danger-button" id="clear-words-button" type="button">Очистити</button>
+          </div>
+
+          <form class="word-form" id="word-form" novalidate>
+            <label for="word-input">Нове слово</label>
+            <div class="inline-form">
+              <input id="word-input" type="text" inputmode="text" autocomplete="off" placeholder="наприклад: мрія">
+              <button type="submit">Додати</button>
+            </div>
+            <p class="form-message" id="form-message" aria-live="polite"></p>
+          </form>
+
+          <form class="import-form" id="import-form" novalidate>
+            <label for="import-input">Імпорт слів</label>
+            <textarea id="import-input" rows="5" placeholder="по одному слову з нового рядка"></textarea>
+            <button type="submit">Імпортувати</button>
+            <p class="form-message" id="import-message" aria-live="polite"></p>
+          </form>
+
+          <div class="word-list" id="word-list" aria-label="Список локальних слів"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js?v=1"></script>
+</body>
+</html>
