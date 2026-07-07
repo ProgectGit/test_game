@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Вішальник</title>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main class="app">
@@ -19,6 +19,11 @@
 
       <div class="game-grid">
         <section class="play-area" aria-label="Ігрове поле">
+          <div class="clue-card">
+            <p class="label">Опис</p>
+            <p id="clue-text">Завантаження...</p>
+          </div>
+
           <div class="word-display" id="word-display" aria-live="polite"></div>
 
           <div class="hangman-card" aria-label="Індикатор помилок">
@@ -59,17 +64,16 @@
           </div>
 
           <form class="word-form" id="word-form" novalidate>
-            <label for="word-input">Нове слово</label>
-            <div class="inline-form">
-              <input id="word-input" type="text" inputmode="text" autocomplete="off" placeholder="наприклад: мрія">
-              <button type="submit">Додати</button>
-            </div>
+            <label for="clue-input">Новий запис</label>
+            <input id="clue-input" type="text" autocomplete="off" placeholder="опис, наприклад: квітка">
+            <input id="word-input" type="text" inputmode="text" autocomplete="off" placeholder="слово, наприклад: троянда">
+            <button type="submit">Додати</button>
             <p class="form-message" id="form-message" aria-live="polite"></p>
           </form>
 
           <form class="import-form" id="import-form" novalidate>
             <label for="import-input">Імпорт слів</label>
-            <textarea id="import-input" rows="5" placeholder="по одному слову з нового рядка"></textarea>
+            <textarea id="import-input" rows="5" placeholder="опис = слово&#10;квітка = троянда"></textarea>
             <button type="submit">Імпортувати</button>
             <p class="form-message" id="import-message" aria-live="polite"></p>
           </form>
@@ -80,6 +84,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

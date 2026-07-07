@@ -138,6 +138,7 @@ h2 {
   text-transform: uppercase;
 }
 
+.clue-card,
 .hangman-card,
 .status-card {
   display: flex;
@@ -148,6 +149,21 @@ h2 {
   background: #14171d;
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.clue-card {
+  display: block;
+  margin-top: 0;
+}
+
+.clue-card p:last-child {
+  margin-bottom: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.clue-card + .word-display {
+  margin-top: 18px;
 }
 
 .gallows {
@@ -292,7 +308,7 @@ h2 {
 .key-button,
 .ghost-button,
 .danger-button,
-.inline-form button,
+.word-form button,
 .import-form button {
   min-height: 46px;
   border-radius: 8px;
@@ -308,7 +324,7 @@ h2 {
 
 .key-button:hover:not(:disabled),
 .ghost-button:hover,
-.inline-form button:hover,
+.word-form button:hover,
 .import-form button:hover {
   transform: translateY(-2px);
 }
@@ -326,7 +342,7 @@ h2 {
 }
 
 .ghost-button,
-.inline-form button,
+.word-form button,
 .import-form button {
   padding: 0 18px;
   background: var(--accent);
@@ -334,7 +350,7 @@ h2 {
 }
 
 .ghost-button:hover,
-.inline-form button:hover,
+.word-form button:hover,
 .import-form button:hover {
   background: #ffd95e;
 }
@@ -375,12 +391,6 @@ h2 {
 label {
   color: var(--text);
   font-weight: 800;
-}
-
-.inline-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
 }
 
 input,
@@ -444,9 +454,21 @@ textarea:focus {
 }
 
 .word-item span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.word-item strong,
+.word-item small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.word-item small {
+  color: var(--muted);
+  font-size: 0.86rem;
 }
 
 .word-item button {
@@ -513,10 +535,6 @@ textarea:focus {
     width: 31px;
     height: 46px;
     font-size: 1.55rem;
-  }
-
-  .inline-form {
-    grid-template-columns: 1fr;
   }
 
   .section-heading {

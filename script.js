@@ -1,14 +1,14 @@
-const STARTER_WORDS = [
-  "код",
-  "сайт",
-  "гра",
-  "браузер",
-  "скрипт",
-  "функція",
-  "змінна",
-  "кнопка",
-  "розробник",
-  "алгоритм"
+const STARTER_ENTRIES = [
+  { clue: "Програмний текст", word: "код" },
+  { clue: "Вебсторінка або вебпроєкт", word: "сайт" },
+  { clue: "Інтерактивна розвага", word: "гра" },
+  { clue: "Програма для перегляду сайтів", word: "браузер" },
+  { clue: "Файл або код, який виконує дії", word: "скрипт" },
+  { clue: "Блок коду з назвою", word: "функція" },
+  { clue: "Іменоване місце для даних", word: "змінна" },
+  { clue: "Елемент інтерфейсу для натискання", word: "кнопка" },
+  { clue: "Людина, яка створює програми", word: "розробник" },
+  { clue: "Послідовність кроків для задачі", word: "алгоритм" }
 ];
 
 const UKRAINIAN_LETTERS = [
@@ -22,6 +22,7 @@ const STORAGE_KEY = "hangmanWords";
 const WORD_PATTERN = /^[а-щьюяєіїґ]+$/u;
 
 const elements = {
+  clueText: document.querySelector("#clue-text"),
   wordDisplay: document.querySelector("#word-display"),
   keyboard: document.querySelector("#keyboard"),
   mistakeCount: document.querySelector("#mistake-count"),
@@ -30,6 +31,7 @@ const elements = {
   statusText: document.querySelector("#status-text"),
   newGameButton: document.querySelector("#new-game-button"),
   wordForm: document.querySelector("#word-form"),
+  clueInput: document.querySelector("#clue-input"),
   wordInput: document.querySelector("#word-input"),
   formMessage: document.querySelector("#form-message"),
   importForm: document.querySelector("#import-form"),
@@ -42,6 +44,7 @@ const elements = {
 };
 
 let localWords = [];
+let activeEntry = null;
 let activeWord = "";
 let guessedLetters = new Set();
 let mistakes = 0;
@@ -49,10 +52,19 @@ let gameActive = true;
 
 function loadWords() {
   try {
-    const savedWords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    localWords = Array.isArray(savedWords) ? normalizeWordList(savedWords) : [];
+    const storedValue = localStorage.getItem(STORAGE_KEY);
+
+    if (storedValue === null) {
+      localWords = normalizeEntryList(STARTER_ENTRIES);
+      saveWords();
+      return;
+    }
+
+    const savedWords = JSON.parse(storedValue);
+    localWords = Array.isArray(savedWords) ? normalizeEntryList(savedWords) : [];
   } catch {
-    localWords = [];
+    localWords = normalizeEntryList(STARTER_ENTRIES);
+    saveWords();
   }
 }
 
@@ -60,26 +72,59 @@ function saveWords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(localWords));
 }
 
-function normalizeWordList(words) {
-  return [...new Set(
-    words
-      .map((word) => String(word).trim().toLowerCase())
-      .filter((word) => WORD_PATTERN.test(word))
-  )];
+function normalizeEntryList(entries) {
+  const normalized = [];
+  const usedWords = new Set();
+
+  entries.forEach((entry) => {
+    const nextEntry = normalizeEntry(entry);
+
+    if (nextEntry && !usedWords.has(nextEntry.word)) {
+      normalized.push(nextEntry);
+      usedWords.add(nextEntry.word);
+    }
+  });
+
+  return normalized;
 }
 
-function getAvailableWords() {
-  return localWords.length > 0 ? localWords : STARTER_WORDS;
+function normalizeEntry(entry) {
+  if (typeof entry === "string") {
+    const word = entry.trim().toLowerCase();
+    return WORD_PATTERN.test(word) ? { clue: "Слово", word } : null;
+  }
+
+  if (!entry || typeof entry !== "object") {
+    return null;
+  }
+
+  const clue = String(entry.clue || "").trim();
+  const word = String(entry.word || "").trim().toLowerCase();
+
+  if (!clue || !WORD_PATTERN.test(word)) {
+    return null;
+  }
+
+  return { clue, word };
 }
 
 function startNewGame() {
-  const words = getAvailableWords();
-  activeWord = words[Math.floor(Math.random() * words.length)];
   guessedLetters = new Set();
   mistakes = 0;
-  gameActive = true;
-
   elements.statusCard.classList.remove("win", "lose");
+
+  if (localWords.length === 0) {
+    activeEntry = null;
+    activeWord = "";
+    gameActive = false;
+    elements.statusText.textContent = "База слів порожня. Додайте запис у форматі опис + слово.";
+    renderGame();
+    return;
+  }
+
+  activeEntry = localWords[Math.floor(Math.random() * localWords.length)];
+  activeWord = activeEntry.word;
+  gameActive = true;
   elements.statusText.textContent = "Оберіть літеру, щоб почати.";
   renderGame();
 }
@@ -93,6 +138,15 @@ function renderGame() {
 
 function renderWord() {
   elements.wordDisplay.innerHTML = "";
+  elements.clueText.textContent = activeEntry ? activeEntry.clue : "Немає доступних записів";
+
+  if (!activeWord) {
+    const emptyState = document.createElement("p");
+    emptyState.className = "empty-list";
+    emptyState.textContent = "Додайте хоча б один запис, щоб почати гру.";
+    elements.wordDisplay.append(emptyState);
+    return;
+  }
 
   for (const letter of activeWord) {
     const slot = document.createElement("span");
@@ -135,31 +189,30 @@ function renderMistakes() {
 }
 
 function renderWordsPanel() {
-  const availableWords = getAvailableWords();
-  elements.wordCount.textContent = availableWords.length;
+  elements.wordCount.textContent = localWords.length;
   elements.clearWordsButton.disabled = localWords.length === 0;
   elements.wordList.innerHTML = "";
 
   if (localWords.length === 0) {
     const emptyState = document.createElement("p");
     emptyState.className = "empty-list";
-    emptyState.textContent = "Локальна база порожня. Зараз використовується стартовий список.";
+    emptyState.textContent = "База порожня. Додайте записи вручну або імпортуйте їх списком.";
     elements.wordList.append(emptyState);
     return;
   }
 
-  localWords.forEach((word) => {
+  localWords.forEach((entry) => {
     const item = document.createElement("div");
     item.className = "word-item";
 
     const label = document.createElement("span");
-    label.textContent = word;
+    label.innerHTML = `<strong>${escapeHtml(entry.clue)}</strong><small>${escapeHtml(entry.word)}</small>`;
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.textContent = "×";
-    removeButton.setAttribute("aria-label", `Видалити слово ${word}`);
-    removeButton.addEventListener("click", () => removeWord(word));
+    removeButton.setAttribute("aria-label", `Видалити слово ${entry.word}`);
+    removeButton.addEventListener("click", () => removeWord(entry.word));
 
     item.append(label, removeButton);
     elements.wordList.append(item);
@@ -201,8 +254,13 @@ function checkGameState() {
   }
 }
 
-function addWord(rawWord) {
+function addWord(rawClue, rawWord) {
+  const clue = rawClue.trim();
   const word = rawWord.trim().toLowerCase();
+
+  if (!clue) {
+    return { ok: false, message: "Введіть опис." };
+  }
 
   if (!word) {
     return { ok: false, message: "Введіть слово." };
@@ -212,24 +270,30 @@ function addWord(rawWord) {
     return { ok: false, message: "Дозволені тільки українські літери без пробілів, цифр і символів." };
   }
 
-  if (localWords.includes(word)) {
+  if (localWords.some((entry) => entry.word === word)) {
     return { ok: false, message: "Таке слово вже є в локальній базі." };
   }
 
-  localWords.push(word);
-  localWords.sort((a, b) => a.localeCompare(b, "uk"));
+  const wasEmpty = localWords.length === 0;
+  localWords.push({ clue, word });
+  localWords.sort((a, b) => a.word.localeCompare(b.word, "uk"));
   saveWords();
-  renderWordsPanel();
 
-  return { ok: true, message: `Слово "${word}" додано.` };
+  if (wasEmpty) {
+    startNewGame();
+  } else {
+    renderWordsPanel();
+  }
+
+  return { ok: true, message: `Запис "${clue} = ${word}" додано.` };
 }
 
 function removeWord(word) {
-  localWords = localWords.filter((item) => item !== word);
+  localWords = localWords.filter((entry) => entry.word !== word);
   saveWords();
   renderWordsPanel();
 
-  if (!localWords.includes(activeWord) && !STARTER_WORDS.includes(activeWord)) {
+  if (activeWord === word || localWords.length === 0) {
     startNewGame();
   }
 }
@@ -237,7 +301,7 @@ function removeWord(word) {
 function clearLocalWords() {
   localWords = [];
   saveWords();
-  elements.formMessage.textContent = "Локальну базу очищено. Використовується стартовий список.";
+  elements.formMessage.textContent = "Базу слів очищено.";
   elements.formMessage.className = "form-message success";
   startNewGame();
 }
@@ -247,26 +311,56 @@ function setMessage(element, result) {
   element.className = `form-message ${result.ok ? "success" : "error"}`;
 }
 
+function parseImportLine(line) {
+  const parts = line.split(/\s*[=:]\s*/);
+
+  if (parts.length < 2) {
+    return null;
+  }
+
+  return {
+    clue: parts[0],
+    word: parts.slice(1).join("=").trim()
+  };
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 elements.newGameButton.addEventListener("click", startNewGame);
 
 elements.wordForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const result = addWord(elements.wordInput.value);
+  const result = addWord(elements.clueInput.value, elements.wordInput.value);
   setMessage(elements.formMessage, result);
 
   if (result.ok) {
+    elements.clueInput.value = "";
     elements.wordInput.value = "";
   }
 });
 
 elements.importForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const words = elements.importInput.value.split(/\n+/);
+  const lines = elements.importInput.value.split(/\n+/);
   let added = 0;
   let skipped = 0;
 
-  words.forEach((word) => {
-    const result = addWord(word);
+  lines.forEach((line) => {
+    const entry = parseImportLine(line.trim());
+
+    if (!entry) {
+      skipped += 1;
+      return;
+    }
+
+    const result = addWord(entry.clue, entry.word);
     result.ok ? added += 1 : skipped += 1;
   });
 
